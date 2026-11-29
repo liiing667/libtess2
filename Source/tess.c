@@ -218,14 +218,13 @@ void tessProjectPolygon( TESStesselator *tess )
 	TESSvertex *v, *vHead = &tess->mesh->vHead;
 	TESSreal norm[3];
 	TESSreal *sUnit, *tUnit;
-	int i, first, computedNormal = FALSE;
+	int i, first;
 
 	norm[0] = tess->normal[0];
 	norm[1] = tess->normal[1];
 	norm[2] = tess->normal[2];
 	if( norm[0] == 0 && norm[1] == 0 && norm[2] == 0 ) {
 		ComputeNormal( tess, norm );
-		computedNormal = TRUE;
 	}
 	sUnit = tess->sUnit;
 	tUnit = tess->tUnit;
@@ -270,9 +269,7 @@ void tessProjectPolygon( TESStesselator *tess )
 		v->s = Dot( v->coords, sUnit );
 		v->t = Dot( v->coords, tUnit );
 	}
-	if( computedNormal ) {
-		CheckOrientation( tess );
-	}
+	CheckOrientation( tess );
 
 	/* Compute ST bounds. */
 	first = 1;

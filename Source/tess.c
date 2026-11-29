@@ -931,8 +931,10 @@ void tessAddContour( TESStesselator *tess, int size, const void* vertices,
 	TESShalfEdge *e;
 	int i;
 
-	if ( tess->mesh == NULL )
-	  	tess->mesh = tessMeshNewMesh( &tess->alloc );
+	if ( tess->mesh == NULL ) {
+		tess->mesh = tessMeshNewMesh( &tess->alloc );
+		tess->status = TESS_STATUS_OK;
+	}
  	if ( tess->mesh == NULL ) {
 		tess->status = TESS_STATUS_OUT_OF_MEMORY;
 		return;
@@ -1028,6 +1030,8 @@ int tessTesselate( TESStesselator *tess, int windingRule, int elementType,
 		tess->alloc.memfree( tess->alloc.userData, tess->vertexIndices );
 		tess->vertexIndices = 0;
 	}
+	tess->vertexCount = 0;
+	tess->elementCount = 0;
 
 	tess->vertexIndexCounter = 0;
 
@@ -1047,11 +1051,19 @@ int tessTesselate( TESStesselator *tess, int windingRule, int elementType,
 
 	if (setjmp(tess->env) != 0) {
 		/* come back here if out of memory */
+		if (tess->mesh != NULL) {
+			tessMeshDeleteMesh( &tess->alloc, tess->mesh );
+			tess->mesh = NULL;
+		}
 		return 0;
 	}
 
 	if (tess->status != TESS_STATUS_OK || !tess->mesh)
 	{
+		if (tess->mesh != NULL) {
+			tessMeshDeleteMesh( &tess->alloc, tess->mesh );
+			tess->mesh = NULL;
+		}
 		return 0;
 	}
 

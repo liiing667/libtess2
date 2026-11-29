@@ -405,6 +405,11 @@ static void SpliceMergeVertices( TESStesselator *tess, TESShalfEdge *e1,
 * e1->Org is kept, while e2->Org is discarded.
 */
 {
+	TESSvertex *v1 = e1->Org;
+	TESSvertex *v2 = e2->Org;
+	if ( v1->idx == TESS_UNDEF && v2->idx != TESS_UNDEF ) {
+		v1->idx = v2->idx;
+	}
 	if ( !tessMeshSplice( tess->mesh, e1, e2 ) ) longjmp(tess->env,1); 
 }
 
@@ -1182,7 +1187,7 @@ static void RemoveDegenerateEdges( TESStesselator *tess )
 		eNext = e->next;
 		eLnext = e->Lnext;
 
-		if( VertEq( e->Org, e->Dst ) && e->Lnext->Lnext != e ) {
+		if( (VertEq( e->Org, e->Dst ) || VertTolEq( e->Org, e->Dst, VERTEX_MERGE_TOLERANCE )) && e->Lnext->Lnext != e ) {
 			/* Zero-length edge, contour has at least 3 edges */
 
 			SpliceMergeVertices( tess, eLnext, e );	/* deletes e->Org */
@@ -1319,6 +1324,13 @@ int tessComputeInterior( TESStesselator *tess )
 			* gap between them.  This kind of error is especially obvious
 			* when using boundary extraction (TESS_BOUNDARY_ONLY).
 			*/
+			vNext = (TESSvertex *)pqExtractMin( tess->pq );
+			SpliceMergeVertices( tess, v->anEdge, vNext->anEdge );
+		}
+		for( ;; ) {
+			vNext = (TESSvertex *)pqMinimum( tess->pq );
+			if( vNext == NULL || ! VertTolEq( vNext, v, VERTEX_MERGE_TOLERANCE )) break;
+
 			vNext = (TESSvertex *)pqExtractMin( tess->pq );
 			SpliceMergeVertices( tess, v->anEdge, vNext->anEdge );
 		}

@@ -69,6 +69,11 @@
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 #define VertL1dist(u,v) (ABS(u->s - v->s) + ABS(u->t - v->t))
 
+#define VERTEX_MERGE_TOLERANCE ((TESSreal)1e-5)
+#define VertTolEq(u,v,tol) \
+	(((u)->s - (v)->s) <= (tol) && ((v)->s - (u)->s) <= (tol) && \
+	 ((u)->t - (v)->t) <= (tol) && ((v)->t - (u)->t) <= (tol))
+
 #define VertCCW(u,v,w) tesvertCCW(u,v,w)
 
 int tesvertLeq( TESSvertex *u, TESSvertex *v );
